@@ -16,6 +16,8 @@ namespace SetNeiliProportionOfFiveElements
         public static string[] fiveElementsNums = new string[5];
         public static sbyte[] sbytes = new sbyte[5];
         public static bool useMOD;
+        public static bool useLog = false;
+        static MyLogForTaiwu log = new MyLogForTaiwu(useLog);
         public override void Dispose() {
             harmony?.UnpatchSelf();
         }
@@ -23,8 +25,8 @@ namespace SetNeiliProportionOfFiveElements
         public override void Initialize() {
             harmony = Harmony.CreateAndPatchAll(typeof(SetNeiliProportionOfFiveElementsRun));
             try {
-                MyLogForTaiwu.Info("SetNeiliProportionOfFiveElements插件已初始化");
-                MyLogForTaiwu.Info("path:" + MyLogForTaiwu.GetAbsolutePath());
+                log.Info("SetNeiliProportionOfFiveElements插件已初始化");
+                log.Info("path:" + MyLogForTaiwu.GetAbsolutePath());
             }
             catch (Exception e) {
                 AdaptableLog.Error("SetNeiliProportionOfFiveElements插件打印日志失败：" + e.Message);
@@ -33,12 +35,14 @@ namespace SetNeiliProportionOfFiveElements
         
         public override void OnModSettingUpdate() {
             DomainManager.Mod.GetSetting(base.ModIdStr, "useMOD", ref useMOD);
+            DomainManager.Mod.GetSetting(base.ModIdStr, "useLog", ref useLog);
+            log.useLog = useLog;
             DomainManager.Mod.GetSetting(base.ModIdStr, "JinGang", ref fiveElementsNums[0]);
             DomainManager.Mod.GetSetting(base.ModIdStr, "ZiXia", ref fiveElementsNums[1]);
             DomainManager.Mod.GetSetting(base.ModIdStr, "XuanYin", ref fiveElementsNums[2]);
             DomainManager.Mod.GetSetting(base.ModIdStr, "ChunYang", ref fiveElementsNums[3]);
             DomainManager.Mod.GetSetting(base.ModIdStr, "GuiYuan", ref fiveElementsNums[4]);
-            MyLogForTaiwu.Info("初始化五行内力比例：" + string.Join(",", fiveElementsNums));
+            log.Info("初始化五行内力比例：" + string.Join(",", fiveElementsNums));
         }
 
         private static void ChangeArray() {
@@ -50,40 +54,38 @@ namespace SetNeiliProportionOfFiveElements
                 }
                 catch (Exception e) {
                     AdaptableLog.Error($"疑似未输入数字，错误信息：{e.Message}");
+                    log.Error($"疑似未输入数字，错误信息：{e.Message}");
                     sbytes[i] = 20; // 默认值
                 }
                 sum += sbytes[i];
-                MyLogForTaiwu.Info($"nums[{i}]={sbytes[i]},sum：{sum}");
+                log.Info($"nums[{i}]={sbytes[i]},sum：{sum}");
             }
 
             
 
             if (sum != 100) {
                 sbytes = new sbyte[5] { 20, 20, 20, 20, 20 };
-                MyLogForTaiwu.Warning("五行内力比例设置错误，已重置为混元内力:" + string.Join(",", fiveElementsNums));
+                log.Warning("五行内力比例设置错误，已重置为混元内力:" + string.Join(",", fiveElementsNums));
             }
-            
-            MyLogForTaiwu.Info("changeArray：" + string.Join(",", sbytes));
+
+            log.Info("changeArray：" + string.Join(",", sbytes));
         }
 
         [HarmonyPostfix]
         [HarmonyPatch(typeof(WorldDomain), "CheckMonthlyEvents")]
         public unsafe static void CheckMonthlyEvents_Postfix(DataContext context) {
-            MyLogForTaiwu.Info("运行自定义五行内力");
+            log.Info("运行自定义五行内力");
             if (useMOD) {
                 Character taiwu = DomainManager.Taiwu.GetTaiwu();
-                MyLogForTaiwu.Info("尝试修改内力");
+                log.Info("尝试修改内力");
                 ChangeArray();
                 NeiliProportionOfFiveElements neiliProportionOfFiveElements = new NeiliProportionOfFiveElements(sbytes);
                 taiwu.SetBaseNeiliProportionOfFiveElements(neiliProportionOfFiveElements, context);
-                MyLogForTaiwu.Info("理论上内力已修改");
+                log.Info("理论上内力已修改");
             }
             else {
-                MyLogForTaiwu.Info("未启用MOD");
+                log.Info("未启用MOD");
             }
-
         }
-        
-
     }
 }

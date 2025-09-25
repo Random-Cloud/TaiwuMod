@@ -3,21 +3,33 @@ namespace SetNeiliProportionOfFiveElements
 {
     public class MyLogForTaiwu
     {
-        //private static readonly string relativePath = "Mod\\setNeiLiLog.txt";
-        private readonly static string absolutePath = "E:\\steam\\steamapps\\common\\The Scroll Of Taiwu\\Mod\\LuanYunLog.txt";
-        //private static string absolutePath = Path.Combine(Directory.GetCurrentDirectory(), relativePath);
 
-        public static void Info(string str) {
-            using StreamWriter writer = new StreamWriter(absolutePath, true);
-            writer.WriteLine($"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] INFO: {str}");
+        private static string absolutePath = Path.Combine(Directory.GetParent(Directory.GetCurrentDirectory()).FullName, "Mod", "LuanYunLog.txt");
+        public bool useLog;
+        
+
+        public MyLogForTaiwu(bool useLog) {
+            this.useLog = useLog;
         }
-        public static void Error(string str) {
-            using StreamWriter writer = new StreamWriter(absolutePath, true);
-            writer.WriteLine($"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Error: {str}");
+        
+
+        public void Info(string str) {
+            WriteLog("INFO", str);
         }
-        public static void Warning(string str) {
+
+        public void Error(string str) {
+            WriteLog("Error", str);
+        }
+
+        public void Warning(string str) {
+            WriteLog("Warning", str);
+        }
+
+        private void WriteLog(string level, string message) {
+            if (!useLog)
+                return;
             using StreamWriter writer = new StreamWriter(absolutePath, true);
-            writer.WriteLine($"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Warning: {str}");
+            writer.WriteLine($"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {level}: {message}");
         }
 
         public static string GetAbsolutePath() {
